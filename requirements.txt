@@ -1,0 +1,27 @@
+# Core
+fastapi
+uvicorn
+
+# AI / NLP
+openai
+langchain
+transformers
+sentence-transformers
+
+# Code Analysis
+tree-sitter
+pydriller
+asttokens
+
+# Storage / DB
+chromadb
+faiss-cpu
+
+# Utilities
+python-dotenv
+tqdm
+typer
+rich
+
+# Testing
+pytest
