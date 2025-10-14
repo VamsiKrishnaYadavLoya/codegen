@@ -1,0 +1,6 @@
+Identify a problem you want to solve
+first, what kind of data you will need and how will you get 
+how will you store the data
+what  kind of model you use think of simple baselines and try complex models
+How will you deploy your model, predictions saved to a database, how user interecxt with your model,is it a dashbaord or a application
+MVP Working as past as possible and working from there
