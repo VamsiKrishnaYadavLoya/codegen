@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/.dockerignore">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/.dockerignore" />
+              <option name="originalContent" value="__pycache__/&#10;*.pyc&#10;*.pyo&#10;*.pyd&#10;.env&#10;.env.*&#10;.git&#10;.gitignore&#10;.DS_Store&#10;.vscode&#10;.idea&#10;*.db&#10;*.sqlite3&#10;*.log&#10;# Use official Python image&#10;FROM python:3.10-slim&#10;&#10;# Set work directory&#10;WORKDIR /app&#10;&#10;# Install system dependencies&#10;RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \&#10;    build-essential \&#10;    git \&#10;    &amp;&amp; rm -rf /var/lib/apt/lists/*&#10;&#10;# Copy requirements and install&#10;COPY requirements.txt ./&#10;RUN pip install --no-cache-dir -r requirements.txt&#10;&#10;# Copy application code&#10;COPY app/ ./app/&#10;&#10;# Expose port for FastAPI&#10;EXPOSE 8080&#10;&#10;# Set environment variables (override in deployment)&#10;ENV PORT=8080&#10;&#10;# Start the app with uvicorn&#10;CMD [&quot;uvicorn&quot;, &quot;app.main:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8080&quot;]&#10;&#10;" />
+              <option name="updatedContent" value="__pycache__/&#10;*.pyc&#10;*.pyo&#10;*.pyd&#10;.env&#10;.env.*&#10;.git&#10;.gitignore&#10;.DS_Store&#10;.vscode&#10;.idea&#10;*.db&#10;*.sqlite3&#10;*.log" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/app.yaml">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/app.yaml" />
+              <option name="originalContent" value="runtime: custom&#10;entrypoint: uvicorn app.main:app --host=0.0.0.0 --port=$PORT&#10;&#10;# Optional: Set environment variables&#10;# env_variables:&#10;#   OPENAI_API_KEY: &quot;your-key-here&quot;&#10;&#10;# Optional: Configure resources&#10;# resources:&#10;#   cpu: 1&#10;#   memory_gb: 1&#10;#   disk_size_gb: 10&#10;&#10;# Optional: Automatic scaling&#10;# automatic_scaling:&#10;#   min_num_instances: 1&#10;#   max_num_instances: 3&#10;name: CI/CD Pipeline&#10;&#10;on:&#10;  push:&#10;    branches: [ main ]&#10;  pull_request:&#10;    branches: [ main ]&#10;&#10;jobs:&#10;  build-test-deploy:&#10;    runs-on: ubuntu-latest&#10;    steps:&#10;      - name: Checkout code&#10;        uses: actions/checkout@v3&#10;&#10;      - name: Set up Python&#10;        uses: actions/setup-python@v4&#10;        with:&#10;          python-version: '3.10'&#10;&#10;      - name: Install dependencies&#10;        run: |&#10;          python -m pip install --upgrade pip&#10;          pip install -r requirements.txt&#10;&#10;      - name: Run tests&#10;        run: |&#10;          pytest || true  # (Remove '|| true' if you want to fail on test errors)&#10;&#10;      - name: Set up Docker Buildx&#10;        uses: docker/setup-buildx-action@v3&#10;&#10;      - name: Log in to Google Cloud Artifact Registry&#10;        uses: docker/login-action@v3&#10;        with:&#10;          registry: ${{ secrets.GCP_REGISTRY }}&#10;          username: _json_key&#10;          password: ${{ secrets.GCP_SA_KEY }}&#10;        if: github.event_name == 'push'&#10;&#10;      - name: Build and push Docker image&#10;        uses: docker/build-push-action@v5&#10;        with:&#10;          context: .&#10;          push: ${{ github.event_name == 'push' }}&#10;          tags: ${{ secrets.GCP_REGISTRY }}/ai-docgen:${{ github.sha }}&#10;        if: github.event_name == 'push'&#10;&#10;      # Add deployment steps for App Engine or GKE as needed&#10;      # For App Engine, you can use gcloud CLI to deploy&#10;      # For GKE, use kubectl or Google Cloud Deploy&#10;&#10;" />
+              <option name="updatedContent" value="runtime: custom&#10;entrypoint: uvicorn app.main:app --host=0.0.0.0 --port=$PORT&#10;&#10;# Optional: Set environment variables&#10;# env_variables:&#10;#   OPENAI_API_KEY: &quot;your-key-here&quot;&#10;&#10;# Optional: Configure resources&#10;# resources:&#10;#   cpu: 1&#10;#   memory_gb: 1&#10;#   disk_size_gb: 10&#10;&#10;# Optional: Automatic scaling&#10;# automatic_scaling:&#10;#   min_num_instances: 1&#10;#   max_num_instances: 3" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/k8s-service.yaml">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/k8s-service.yaml" />
+              <option name="originalContent" value="apiVersion: v1&#10;kind: Service&#10;metadata:&#10;  name: ai-docgen-service&#10;spec:&#10;  type: LoadBalancer&#10;  selector:&#10;    app: ai-docgen&#10;  ports:&#10;    - protocol: TCP&#10;      port: 80&#10;      targetPort: 8080&#10;apiVersion: apps/v1&#10;kind: Deployment&#10;metadata:&#10;  name: ai-docgen&#10;spec:&#10;  replicas: 2&#10;  selector:&#10;    matchLabels:&#10;      app: ai-docgen&#10;  template:&#10;    metadata:&#10;      labels:&#10;        app: ai-docgen&#10;    spec:&#10;      containers:&#10;      - name: ai-docgen&#10;        image: &lt;GCR_IMAGE_URL&gt;&#10;        ports:&#10;        - containerPort: 8080&#10;        env:&#10;        # - name: OPENAI_API_KEY&#10;        #   valueFrom:&#10;        #     secretKeyRef:&#10;        #       name: openai-secret&#10;        #       key: api-key&#10;        resources:&#10;          requests:&#10;            cpu: &quot;250m&quot;&#10;            memory: &quot;512Mi&quot;&#10;          limits:&#10;            cpu: &quot;500m&quot;&#10;            memory: &quot;1Gi&quot;&#10;&#10;" />
+              <option name="updatedContent" value="apiVersion: v1&#10;kind: Service&#10;metadata:&#10;  name: ai-docgen-service&#10;spec:&#10;  type: LoadBalancer&#10;  selector:&#10;    app: ai-docgen&#10;  ports:&#10;    - protocol: TCP&#10;      port: 80&#10;      targetPort: 8080" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
